@@ -21,13 +21,17 @@ public class Controlador {
         double consumoElectricos = 0;
         double consumoCombustible= 0;
         for(Map.Entry<String, Double> entry : vehiculos.entrySet()){
-           double consumo = 0;
-           Optional<Vehiculo> vehiculo = Persistencia.getVehiculo(entry.getKey());
-           if(vehiculo.isPresent()){
-               consumo = vehiculo.get().calcularConsumo(entry.getValue());
-               consumoElectricos += vehiculo.get().esDe(VehiculoTipo.ELECTRICO) ? consumo : 0;
-               consumoCombustible += vehiculo.get().esDe(VehiculoTipo.COMBUSTIBLE) ? consumo : 0;
-           }
+            if (entry.getKey() == null || entry.getKey().isEmpty()) continue;
+
+            Optional<Vehiculo> vOpt = Persistencia.getVehiculo(entry.getKey());
+
+            if(vOpt.isPresent()){ 
+                Vehiculo v = vOpt.get();
+                double consumo = v.calcularConsumo(entry.getValue());
+
+                if(v.esDe(VehiculoTipo.ELECTRICO)) consumoElectricos += consumo;
+                if(v.esDe(VehiculoTipo.COMBUSTIBLE)) consumoCombustible += consumo;
+            }
         }
         return new double[] {consumoElectricos, consumoCombustible};
     }
